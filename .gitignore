@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.workbuddy/
+data/
+*.db
+*.sqlite3
+.streamlit/secrets.toml
+.pytest_cache/
+# IDE 配置（2027-01-01 发布前检查补充）
+.idea/
+.vscode/
+# 环境变量文件与日志
+.env
+.env.*
+*.log
+# 构建产物与系统文件
+dist/
+build/
+.DS_Store
+
+# 发布打包产物（供推送用，不进仓库）
+*.zip
