@@ -88,6 +88,7 @@ def step_mcp(out: List[str], cases: List[Dict[str, Any]], db_path: Path, stderr_
     try:
         from mcp import ClientSession, StdioServerParameters
         from mcp.client.stdio import stdio_client
+        from mcp_server import unwrap_structured_payload
     except ImportError:
         print("步骤 2/4  MCP 核查：未安装 mcp 包，跳过"
               "（安装：pip install \"ai-answer-verifier[mcp]\"；其余步骤照常）")
@@ -121,6 +122,8 @@ def step_mcp(out: List[str], cases: List[Dict[str, Any]], db_path: Path, stderr_
                 payload = getattr(res, "structured_content", None)
                 if not isinstance(payload, dict):
                     payload = json.loads(res.content[0].text)
+                # 兼容旧版 mcp 库的 {"result": ...} 包裹形态（CI 3.10 发现）
+                payload = unwrap_structured_payload(payload)
                 return {"tools": tool_names, "payload": payload, "is_error": res.is_error}
             finally:
                 await session.__aexit__(None, None, None)

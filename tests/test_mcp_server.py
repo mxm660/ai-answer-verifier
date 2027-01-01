@@ -84,11 +84,18 @@ class McpSession:
 
 
 def _result_payload(res) -> dict:
-    """优先取 structured_content，否则解析 JSON 文本内容。"""
+    """优先取 structured_content，否则解析 JSON 文本内容。
+
+    兼容两种 mcp 库返回形态（Python 3.10 上装到的旧版 mcp 会把工具结构化
+    输出包一层 {"result": ...}）：有包裹则解包，没有则直接用。
+    见 mcp_server.unwrap_structured_payload。
+    """
+    from mcp_server import unwrap_structured_payload
+
     sc = getattr(res, "structured_content", None)
-    if isinstance(sc, dict):
-        return sc
-    return json.loads(res.content[0].text)
+    if not isinstance(sc, dict):
+        sc = json.loads(res.content[0].text)
+    return unwrap_structured_payload(sc)
 
 
 class McpServerTestCase(unittest.TestCase):

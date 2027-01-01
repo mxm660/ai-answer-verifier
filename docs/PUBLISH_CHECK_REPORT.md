@@ -87,3 +87,53 @@
 - 本报告交付后**停下等归白确认**：不创建远程仓库、不推送、不做初始提交。
 - 本地 `.git` 已初始化（main、零提交、无远程）——仅为 status 验证所需；如归白希望回退，删除 `.git` 目录即可。
 - 临时发布 venv 已清理，未在仓库留下任何安装产物。
+
+---
+
+## 九、批准后修订记录（2027-01-01，归白批准发布方案后、推送前）
+
+归白批准：docs 公开、补 README 说明、加 CI、仓库 `mxm660/ai-answer-verifier`。推送前修订如下：
+
+1. **报告自身脱敏（归白审出）**：本报告第五节复述问题时曾把本机用户名原样写出，同属残留；已改写。全仓库复扫（范围=初始提交全部 24 项，只报计数不报值）：用户名 **0 命中**；真实绝对路径（D 盘项目路径/用户目录）**0 命中**；唯一命中为 `docs/PUBLISH_CHECKLIST.md` 第 9 行占位描述「C:/Users/...」（检查项说明文字，不含真实用户名，非残留，保留）。
+2. **README MCP 一节**：补「找不到 `answer-verify-mcp` 命令？」venv 激活说明（实测依据见第三节）。
+3. **CI**：新增 `.github/workflows/ci.yml`（unittest，Python 3.10–3.13 × ubuntu-latest 矩阵，`pip install -e ".[web,mcp]"`）。**CI 结果未验证**——未推送、Actions 尚未运行；首次推送后生效。本地仅 3.13.14 实测过，3.10–3.12 由 CI 首跑覆盖。
+4. **pyproject**：`[project.urls]` 填入 `https://github.com/mxm660/ai-answer-verifier`（Homepage/Repository/Issues）。
+5. **全量测试复跑**：`Ran 179 tests in 17.709s, OK`（0 失败 0 错误）。
+6. **发布包**：`ai-answer-verifier-publish.zip`（仓库根，1,467,025 bytes，74 个文件，单一顶层目录 `ai-answer-verifier/`）= 初始提交 23 项 + `.github/workflows/ci.yml`；实测不含 `data/ .venv .git __pycache__ .idea .workbuddy` 及任何 `.pyc/.db/.log`。`*.zip` 已加入 .gitignore（包本身不进仓库）。git status 复验恰 24 项待纳。
+
+**本报告交付后停下，等点墨推送；未创建远程仓库、未推送。**
+
+---
+
+## 十、CI 首跑修复：mcp 库结构化返回兼容（2027-01-01，归白批准修复、点墨审核）
+
+仓库已推送 `github.com/mxm660/ai-answer-verifier`，CI 首跑两项发现：
+
+1. **发布包漏 `sdk_cli.py`**：点墨已补推，本次**未改动该文件**。
+2. **Python 3.10 失败**：`tests/test_mcp_server.py` 的 `test_verify_result_structure_and_samples_match_sdk`
+   断言 `'answer' not found in {'result': {'answer': ...}}`——3.10 上 pip 解析到的旧版 mcp 2.x
+   会把工具结构化输出包一层 `{"result": ...}`，而新版直接返回工具字典；测试解析助手未兼容两种形态。
+
+### 修复方案（只加兼容层，判定语义/评分/阈值零改动，未删未改任何测试断言）
+
+新增统一解包助手 `mcp_server.unwrap_structured_payload(sc)`：dict 且仅含 `"result"` 一个键、
+其值也是 dict 时视为包裹层并解包，否则原样返回（本仓库两工具负载均无顶层 `"result"` 键，不会误伤）。
+
+### 改动文件清单（3 个代码文件 + 本报告）
+
+| 文件 | diff 要点 |
+|---|---|
+| `mcp_server.py` | `SERVER_VERSION` 之后新增模块级 `unwrap_structured_payload()`（含 docstring 说明两种形态与判断标准）；工具实现与返回结构不动 |
+| `tests/test_mcp_server.py` | `_result_payload()` 改为：取 `structured_content`（非 dict 则回退解析 JSON 文本）后统一过 `unwrap_structured_payload` 再返回；原有 `json.loads` 回退路径保留；所有断言原样未动 |
+| `demo_e2e.py` | `step_mcp` 的 payload 解析同样过一遍 `unwrap_structured_payload`；`from mcp_server import ...` 放在 `mcp` 导入成功的 try 块内（`mcp_server.py` 依赖 mcp 包，保持无 mcp 环境可跳过该段）；其余步骤不动 |
+| `docs/PUBLISH_CHECK_REPORT.md` | 本节 |
+
+### 验证记录
+
+- 解包助手单点验证：新版形态（直接字典）原样返回、旧版形态（`{"result": {...}}`）解包成功；
+  边界（混合键、非 dict、`result` 值非 dict）均不误伤，全部通过。
+- 全量测试本地复跑：`Ran 179 tests in 17.090s, OK`（0 失败 0 错误；用例数与修复前一致，179）。
+- 未验证项如实说明：本地环境为 Python 3.13 + 新版 mcp（直接形态）；旧版包裹形态由 CI 3.10 环境真实覆盖，
+  本地仅以构造数据验证了解包逻辑本身。CI 3.10 复跑结果待点墨推送后回看。
+
+**本节交付后停下，等点墨取文件推送；未自行推送、未建远程。**

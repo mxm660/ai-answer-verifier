@@ -59,6 +59,25 @@ logger.propagate = False
 
 SERVER_VERSION = "0.2.0"
 
+
+def unwrap_structured_payload(sc: Any) -> Any:
+    """兼容不同 mcp 库版本的结构化返回形态（CI 首跑在 Python 3.10 发现）。
+
+    部分 mcp 库 2.x 版本会把工具的结构化输出包一层 ``{"result": ...}``，
+    另一些版本直接返回工具字典。有包裹则解包，没有则原样返回；
+    工具负载的字段名与判定语义不受影响。
+
+    判断标准：dict 且仅含 "result" 一个键、其值也是 dict 时视为包裹层
+    （本仓库两个工具的负载均不含名为 "result" 的顶层键，不会误伤）。
+    """
+    if (
+        isinstance(sc, dict)
+        and set(sc.keys()) == {"result"}
+        and isinstance(sc["result"], dict)
+    ):
+        return sc["result"]
+    return sc
+
 server = MCPServer(
     name="ai-answer-verifier",
     version=SERVER_VERSION,
