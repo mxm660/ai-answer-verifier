@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-answer-verifier"
+version = "0.2.0"
+description = "AI 回答核查器：逐句核查 AI 回答在给定出处中是否有支撑（规则模式 + 可选 GLM-4-Flash 模型增强）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "AI 回答核查器 项目组" }]
+keywords = ["fact-checking", "verification", "llm", "glm", "claim-verification"]
+# SDK 核心只依赖 Python 标准库；Streamlit 网页作为可选附加依赖
+dependencies = []
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Natural Language :: Chinese (Simplified)",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Text Processing :: Linguistic",
+]
+
+[project.optional-dependencies]
+# 网页版（Streamlit 单页 + 本地历史库）：
+#   pip install "ai-answer-verifier[web]" 或在仓库内 pip install -r requirements.txt
+web = ["streamlit>=1.40"]
+# MCP 服务器（本地 stdio）：
+#   pip install "ai-answer-verifier[mcp]"
+mcp = ["mcp>=2,<3"]
+
+[project.scripts]
+answer-verify = "sdk_cli:main"
+answer-verify-mcp = "mcp_server:main"
+
+[project.urls]
+Homepage = "https://github.com/mxm660/ai-answer-verifier"
+Repository = "https://github.com/mxm660/ai-answer-verifier"
+Issues = "https://github.com/mxm660/ai-answer-verifier/issues"
+
+[tool.setuptools]
+packages = ["engine", "llm", "audit", "samples"]
+py-modules = ["models", "config", "ai_answer_verifier", "sdk_cli", "mcp_server"]
+
+[tool.setuptools.package-data]
+samples = ["*.json"]
