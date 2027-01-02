@@ -23,3 +23,5 @@ build/
 
 # 发布打包产物（供推送用，不进仓库）
 *.zip
+# MCP 服务器专用 venv（WorkBuddy 接入用，不进仓库）
+.venv-mcp/

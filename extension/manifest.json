@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "AI 回答核查器",
+  "version": "0.1.0",
+  "description": "选中 AI 回答，本地规则核查：逐句四色判定 + 可信度分数。纯本地运行，不发起任何网络请求。",
+  "permissions": [
+    "sidePanel",
+    "contextMenus",
+    "activeTab",
+    "scripting"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "打开核查器侧边栏"
+  },
+  "icons": {
+    "128": "icon.png"
+  }
+}

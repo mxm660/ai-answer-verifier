@@ -1,0 +1,38 @@
+[
+  {
+    "site": "豆包",
+    "requested_url": "https://www.doubao.com/chat/",
+    "notes": [],
+    "final_url": "https://www.doubao.com/chat/",
+    "title": "豆包 - 字节跳动旗下 AI 智能助手",
+    "has_password_input": false,
+    "has_textarea": false,
+    "login_keyword_seen": true,
+    "login_keyword": "登录",
+    "reachable": true
+  },
+  {
+    "site": "Kimi",
+    "requested_url": "https://kimi.moonshot.cn/",
+    "notes": [],
+    "final_url": "https://www.kimi.com/",
+    "title": "Kimi AI 官网：K3.2 Flash 上线，性价比更高",
+    "has_password_input": false,
+    "has_textarea": false,
+    "login_keyword_seen": true,
+    "login_keyword": "登录",
+    "reachable": true
+  },
+  {
+    "site": "ChatGPT",
+    "requested_url": "https://chatgpt.com/",
+    "notes": [],
+    "final_url": "https://chatgpt.com/",
+    "title": "ChatGPT: Chat, Work, Create & Code with AI",
+    "has_password_input": false,
+    "has_textarea": true,
+    "login_keyword_seen": true,
+    "login_keyword": "登录",
+    "reachable": true
+  }
+]

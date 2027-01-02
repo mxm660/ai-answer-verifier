@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 回答核查器</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <!-- 分数环渐变描边定义：颜色由 CSS 变量控制，深浅两套自动切换 -->
+  <svg class="ring-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="ring-grad-good" x1="0" y1="0" x2="1" y2="1">
+        <stop class="gs-good-a" offset="0%"></stop>
+        <stop class="gs-good-b" offset="100%"></stop>
+      </linearGradient>
+      <linearGradient id="ring-grad-mid" x1="0" y1="0" x2="1" y2="1">
+        <stop class="gs-mid-a" offset="0%"></stop>
+        <stop class="gs-mid-b" offset="100%"></stop>
+      </linearGradient>
+      <linearGradient id="ring-grad-low" x1="0" y1="0" x2="1" y2="1">
+        <stop class="gs-low-a" offset="0%"></stop>
+        <stop class="gs-low-b" offset="100%"></stop>
+      </linearGradient>
+      <linearGradient id="ring-grad-bad" x1="0" y1="0" x2="1" y2="1">
+        <stop class="gs-bad-a" offset="0%"></stop>
+        <stop class="gs-bad-b" offset="100%"></stop>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <header class="head">
+    <div class="head-title">AI 回答核查器</div>
+    <div class="head-sub">规则模式 · 纯本地判定 · 不发起网络请求</div>
+  </header>
+
+  <main class="body">
+    <section class="zone">
+      <label class="zone-label" for="answer">待核查文本（选中文本会自动填入，可编辑）</label>
+      <textarea id="answer" rows="6"
+        placeholder="粘贴或填入要核查的 AI 回答…"></textarea>
+    </section>
+
+    <section class="zone">
+      <label class="zone-label" for="sources">出处资料（多段用 <code>---</code> 分隔）</label>
+      <textarea id="sources" rows="6"
+        placeholder="粘贴出处段落，多段之间用单独一行 --- 分隔&#10;例如：&#10;第一段出处…&#10;---&#10;第二段出处…"></textarea>
+      <div class="zone-hint" id="source-hint"></div>
+    </section>
+
+    <div class="btn-row">
+      <button id="btn-verify" class="btn primary">核查</button>
+      <button id="btn-read-selection" class="btn">读取当前页面选中文本</button>
+      <button id="btn-citations" class="btn">抓取本页引用</button>
+      <button id="btn-sample" class="btn ghost">填入示例（后母戊鼎）</button>
+      <button id="btn-clear" class="btn ghost">清空</button>
+    </div>
+
+    <div id="citation-box" class="citation-box" hidden>
+      <div class="citation-head">
+        <span class="zone-label">本页引用链接（只取标题，正文请手动粘贴；<span id="cite-count"></span>）</span>
+        <span class="citation-actions">
+          <button id="btn-cite-apply" class="btn mini">把勾选标题填入出处</button>
+          <button id="btn-cite-close" class="btn mini ghost">收起</button>
+        </span>
+      </div>
+      <ul id="citation-list" class="citation-list"></ul>
+    </div>
+
+    <div id="msg-box" class="msg-box" hidden></div>
+
+    <section id="results" class="results" hidden>
+      <div class="score-row">
+        <div class="score-ring" id="score-ring" data-band="" aria-hidden="true">
+          <svg class="ring-svg" viewBox="0 0 76 76">
+            <circle class="ring-track" cx="38" cy="38" r="31"></circle>
+            <circle class="ring-fill" id="ring-fill" cx="38" cy="38" r="31"
+              stroke-dasharray="194.78" stroke-dashoffset="194.78"></circle>
+          </svg>
+          <div class="score-num"><span id="score">–</span><span class="score-unit">分</span></div>
+        </div>
+        <div class="score-meta">
+          <div class="score-label">可信度分数</div>
+          <div class="score-mode" id="mode">规则模式</div>
+        </div>
+      </div>
+      <div class="counts" id="counts"></div>
+      <div class="sentences" id="sentences"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div>规则模式：改写句可能判「不确定」，不等于错误。</div>
+    <div>「无支撑」只表示出处里找不到依据，<strong>不等于这句话是错的</strong>。</div>
+  </footer>
+
+  <script src="engine.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
